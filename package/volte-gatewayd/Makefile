@@ -3,21 +3,21 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=volte-gatewayd
 PKG_VERSION:=0.1.0
 PKG_RELEASE:=2
-
+PKG_BUILD_DEPENDS:=golang/host
+PKG_BUILD_PARALLEL:=1
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 PKG_LICENSE:=Apache-2.0
 
-include $(INCLUDE_DIR)/package.mk
-include $(INCLUDE_DIR)/golang-package.mk
-
 GO_PKG:=github.com/NNdroid/volte-gatewayd
-GO_PKG_BUILD_PKG:=./
+
+include $(INCLUDE_DIR)/package.mk
+include $(TOPDIR)/feeds/packages/lang/golang/golang-package.mk
 
 define Package/volte-gatewayd
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=VoLTE Gateway management daemon
-  DEPENDS:=+dbus
+  DEPENDS:=$(GO_ARCH_DEPENDS) +dbus +modemmanager
 endef
 
 define Package/volte-gatewayd/description
@@ -35,8 +35,7 @@ define Build/Prepare
 endef
 
 define Package/volte-gatewayd/install
-	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/volte-gatewayd $(1)/usr/bin/volte-gatewayd
+	$(call GoPackage/Package/Install/Bin,$(1))
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/volte-gatewayd.init $(1)/etc/init.d/volte-gatewayd
 	$(INSTALL_DIR) $(1)/etc/config
