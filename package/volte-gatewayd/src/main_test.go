@@ -122,7 +122,7 @@ func TestModemInfoIncludesNetworkRegistrationAndVoiceCapability(t *testing.T) {
 			"OperatorName":      dbus.MakeVariant("China Telecom"),
 		},
 		voiceInterface: {
-			"Calls":        dbus.MakeVariant([]dbus.ObjectPath{callPath}),
+			"Calls":         dbus.MakeVariant([]dbus.ObjectPath{callPath}),
 			"EmergencyOnly": dbus.MakeVariant(false),
 		},
 	}
