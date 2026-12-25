@@ -42,14 +42,14 @@ type modemManagerSnapshot struct {
 }
 
 type modemInfo struct {
-	Path               string      `json:"path"`
-	Manufacturer       string      `json:"manufacturer,omitempty"`
-	Model              string      `json:"model,omitempty"`
-	Revision           string      `json:"revision,omitempty"`
-	PrimaryPort        string      `json:"primary_port,omitempty"`
-	State              uint32      `json:"state"`
-	StateName          string      `json:"state_name"`
-	AccessTechnologies uint32      `json:"access_technologies"`
+	Path                         string      `json:"path"`
+	Manufacturer                 string      `json:"manufacturer,omitempty"`
+	Model                        string      `json:"model,omitempty"`
+	Revision                     string      `json:"revision,omitempty"`
+	PrimaryPort                  string      `json:"primary_port,omitempty"`
+	State                        uint32      `json:"state"`
+	StateName                    string      `json:"state_name"`
+	AccessTechnologies           uint32      `json:"access_technologies"`
 	Ports                        []modemPort `json:"ports"`
 	NetworkRegistrationAvailable bool        `json:"network_registration_available"`
 	NetworkRegistrationState     uint32      `json:"network_registration_state"`
