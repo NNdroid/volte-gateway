@@ -1,6 +1,8 @@
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/stat.h>
+#include <time.h>
 
 #include <libubox/blobmsg.h>
 #include <libubox/uloop.h>
@@ -9,6 +11,7 @@
 
 #define STATUS_PATH "/var/run/volte-gateway/status.json"
 #define STATUS_MAX 65536
+#define STATUS_STALE_SECONDS 30
 
 static struct ubus_context *ubus_ctx;
 static struct blob_buf reply_buf;
@@ -22,11 +25,21 @@ static void send_reply(struct ubus_context *ctx, struct ubus_request_data *reque
 static int read_status(char *buffer, size_t capacity)
 {
 	FILE *file;
+	struct stat status_stat;
 	size_t length;
 
 	file = fopen(STATUS_PATH, "r");
 	if (!file)
 		return -errno;
+	if (fstat(fileno(file), &status_stat) != 0) {
+		int error = errno;
+		fclose(file);
+		return -error;
+	}
+	if (difftime(time(NULL), status_stat.st_mtime) > STATUS_STALE_SECONDS) {
+		fclose(file);
+		return -ESTALE;
+	}
 
 	length = fread(buffer, 1, capacity - 1, file);
 	if (ferror(file)) {
@@ -72,6 +85,7 @@ static int status_handler(struct ubus_context *ctx, struct ubus_object *obj,
 		blobmsg_add_string(&reply_buf, "error",
 				   result == -ENOENT ? "status snapshot not ready" :
 				   result == -EFBIG ? "status snapshot exceeds size limit" :
+				   result == -ESTALE ? "status snapshot is stale" :
 				   "cannot read status snapshot");
 	} else {
 		blobmsg_add_string(&reply_buf, "snapshot", json);
