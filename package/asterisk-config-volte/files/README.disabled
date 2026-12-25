@@ -1,0 +1,8 @@
+Asterisk configuration is intentionally not activated by this package yet.
+
+Do not include chan_quectel or a generated dialplan until:
+- exact EC20C AT port mapping is confirmed;
+- ModemManager does not own the selected voice port;
+- China Telecom IMS registration is verified;
+- bidirectional audio path is proven;
+- call setup and teardown tests pass without disrupting QMI data.
