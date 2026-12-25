@@ -74,7 +74,7 @@ static int status_handler(struct ubus_context *ctx, struct ubus_object *obj,
 		blob_buf_init(&reply_buf, 0);
 		blobmsg_add_u8(&reply_buf, "available", 0);
 		blobmsg_add_string(&reply_buf, "error", "out of memory");
-			send_reply(ctx, request);
+		send_reply(ctx, request);
 		return 0;
 	}
 
