@@ -24,7 +24,12 @@ jobs:
 
       - name: Check Go formatting
         working-directory: package/volte-gatewayd/src
-        run: test -z "$(gofmt -l .)"
+        run: |
+          files="$(find . -type f -name '*.go' -print0 | xargs -0 -r gofmt -l)"
+          if [ -n "$files" ]; then
+            printf '%s\n' "$files"
+            exit 1
+          fi
 
       - name: Go tests
         working-directory: package/volte-gatewayd/src
