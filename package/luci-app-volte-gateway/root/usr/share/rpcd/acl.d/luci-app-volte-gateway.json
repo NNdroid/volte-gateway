@@ -1,0 +1,19 @@
+{
+  "luci-app-volte-gateway": {
+    "description": "Manage VoLTE Gateway status and configuration",
+    "read": {
+      "ubus": {
+        "volte-gateway": [
+          "status"
+        ]
+      }
+    },
+    "write": {
+      "ubus": {
+        "volte-gateway": [
+          "set_config"
+        ]
+      }
+    }
+  }
+}
