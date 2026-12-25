@@ -24,7 +24,7 @@ jobs:
 
       - name: Download Go modules
         working-directory: package/volte-gatewayd/src
-        run: go mod tidy && cat go.sum
+        run: go mod download && go mod verify
 
       - name: Check Go formatting
         working-directory: package/volte-gatewayd/src
