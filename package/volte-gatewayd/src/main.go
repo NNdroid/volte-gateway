@@ -21,6 +21,8 @@ const (
 	modemManagerService = "org.freedesktop.ModemManager1"
 	modemManagerRoot    = dbus.ObjectPath("/org/freedesktop/ModemManager1")
 	modemInterface      = "org.freedesktop.ModemManager1.Modem"
+	modem3GPPInterface  = "org.freedesktop.ModemManager1.Modem.Modem3gpp"
+	voiceInterface      = "org.freedesktop.ModemManager1.Modem.Voice"
 	objectManagerIface  = "org.freedesktop.DBus.ObjectManager"
 )
 
@@ -48,7 +50,15 @@ type modemInfo struct {
 	State              uint32      `json:"state"`
 	StateName          string      `json:"state_name"`
 	AccessTechnologies uint32      `json:"access_technologies"`
-	Ports              []modemPort `json:"ports"`
+	Ports                       []modemPort `json:"ports"`
+	NetworkRegistrationAvailable bool        `json:"network_registration_available"`
+	NetworkRegistrationState     uint32      `json:"network_registration_state"`
+	NetworkRegistrationName      string      `json:"network_registration_name"`
+	OperatorCode                 string      `json:"operator_code,omitempty"`
+	OperatorName                 string      `json:"operator_name,omitempty"`
+	VoiceInterfaceAvailable      bool        `json:"voice_interface_available"`
+	VoiceCalls                   []string    `json:"voice_calls"`
+	EmergencyOnly                bool        `json:"emergency_only"`
 }
 
 type modemPort struct {
@@ -87,23 +97,88 @@ func (dbusModemManagerReader) Read(ctx context.Context) modemManagerSnapshot {
 		if !ok {
 			continue
 		}
-		info := modemInfo{
-			Path:               string(path),
-			Manufacturer:       stringProperty(properties, "Manufacturer"),
-			Model:              stringProperty(properties, "Model"),
-			Revision:           stringProperty(properties, "Revision"),
-			PrimaryPort:        stringProperty(properties, "PrimaryPort"),
-			State:              uint32Property(properties, "State"),
-			AccessTechnologies: uint32Property(properties, "AccessTechnologies"),
-			Ports:              portProperty(properties, "Ports"),
-		}
-		info.StateName = modemStateName(info.State)
+		info := modemInfoFromInterfaces(path, interfaces)
 		result.Modems = append(result.Modems, info)
 	}
 	sort.Slice(result.Modems, func(i, j int) bool {
 		return result.Modems[i].Path < result.Modems[j].Path
 	})
 	return result
+}
+
+func modemInfoFromInterfaces(path dbus.ObjectPath, interfaces map[string]map[string]dbus.Variant) modemInfo {
+	modemProperties := interfaces[modemInterface]
+	info := modemInfo{
+		Path:               string(path),
+		Manufacturer:       stringProperty(modemProperties, "Manufacturer"),
+		Model:              stringProperty(modemProperties, "Model"),
+		Revision:           stringProperty(modemProperties, "Revision"),
+		PrimaryPort:        stringProperty(modemProperties, "PrimaryPort"),
+		State:              uint32Property(modemProperties, "State"),
+		AccessTechnologies: uint32Property(modemProperties, "AccessTechnologies"),
+		Ports:              portProperty(modemProperties, "Ports"),
+		VoiceCalls:         []string{},
+	}
+	info.StateName = modemStateName(info.State)
+
+	if properties, ok := interfaces[modem3GPPInterface]; ok {
+		info.NetworkRegistrationAvailable = true
+		info.NetworkRegistrationState = uint32Property(properties, "RegistrationState")
+		info.NetworkRegistrationName = registrationStateName(info.NetworkRegistrationState)
+		info.OperatorCode = stringProperty(properties, "OperatorCode")
+		info.OperatorName = stringProperty(properties, "OperatorName")
+	}
+
+	if properties, ok := interfaces[voiceInterface]; ok {
+		info.VoiceInterfaceAvailable = true
+		info.VoiceCalls = objectPathProperty(properties, "Calls")
+		info.EmergencyOnly = boolProperty(properties, "EmergencyOnly")
+	}
+	return info
+}
+
+func boolProperty(properties map[string]dbus.Variant, name string) bool {
+	value, ok := properties[name]
+	if !ok {
+		return false
+	}
+	result, _ := value.Value().(bool)
+	return result
+}
+
+func objectPathProperty(properties map[string]dbus.Variant, name string) []string {
+	value, ok := properties[name]
+	if !ok {
+		return []string{}
+	}
+	raw, ok := value.Value().([]dbus.ObjectPath)
+	if !ok {
+		return []string{}
+	}
+	paths := make([]string, 0, len(raw))
+	for _, path := range raw {
+		paths = append(paths, string(path))
+	}
+	return paths
+}
+
+func registrationStateName(state uint32) string {
+	switch state {
+	case 0:
+		return "idle"
+	case 1:
+		return "home"
+	case 2:
+		return "searching"
+	case 3:
+		return "denied"
+	case 4:
+		return "unknown"
+	case 5:
+		return "roaming"
+	default:
+		return "unrecognized"
+	}
 }
 
 func unavailableModemManager(message string) modemManagerSnapshot {
