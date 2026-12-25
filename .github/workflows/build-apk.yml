@@ -60,11 +60,11 @@ jobs:
         working-directory: sdk
         run: |
           mkdir -p "$GITHUB_WORKSPACE/dist"
-          find bin/packages -type f \\( \
+          find bin/packages -type f \( \
             -name 'volte-gatewayd*.apk' -o \
             -name 'volte-gateway-ubus*.apk' -o \
-            -name 'luci-app-volte-gateway*.apk' \\) \
-            -exec cp -v {} "$GITHUB_WORKSPACE/dist/" \\;
+            -name 'luci-app-volte-gateway*.apk' \) \
+            -exec cp -v {} "$GITHUB_WORKSPACE/dist/" \;
           test "$(find "$GITHUB_WORKSPACE/dist" -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 3
           (cd "$GITHUB_WORKSPACE/dist" && sha256sum *.apk > SHA256SUMS)
 
