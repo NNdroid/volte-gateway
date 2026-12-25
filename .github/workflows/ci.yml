@@ -25,7 +25,11 @@ jobs:
       - name: Check Go formatting
         working-directory: package/volte-gatewayd/src
         run: |
-          test -z "$(gofmt -l .)"
+          files="$(find . -type f -name '*.go' -print0 | xargs -0 -r gofmt -l)"
+          if [ -n "$files" ]; then
+            printf '%s\n' "$files"
+            exit 1
+          fi
 
       - name: Go tests
         working-directory: package/volte-gatewayd/src
@@ -36,9 +40,7 @@ jobs:
         run: go vet ./...
 
       - name: Validate JSON metadata
-        run: |
-          find package -type f -name '*.json' -print0 | xargs -0 -r -n1 python3 -m json.tool >/dev/null
+        run: find package -type f -name '*.json' -print0 | xargs -0 -r -n1 python3 -m json.tool >/dev/null
 
       - name: Validate init scripts
-        run: |
-          find package -type f -path '*/files/*.init' -print0 | xargs -0 -r -n1 sh -n
+        run: find package -type f -path '*/files/*.init' -print0 | xargs -0 -r -n1 sh -n
