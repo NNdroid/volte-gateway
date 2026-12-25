@@ -1,12 +1,11 @@
 #!/bin/sh /etc/rc.common
-# Initial lifecycle wrapper. The daemon currently provides read-only probes.
 USE_PROCD=1
 START=95
 STOP=10
 
 start_service() {
 	procd_open_instance
-	procd_set_param command /usr/sbin/volte-gatewayd
+	procd_set_param command /usr/bin/volte-gatewayd
 	procd_set_param respawn 3600 5 5
 	procd_set_param stdout 1
 	procd_set_param stderr 1
