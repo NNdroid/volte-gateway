@@ -50,7 +50,7 @@ type modemInfo struct {
 	State              uint32      `json:"state"`
 	StateName          string      `json:"state_name"`
 	AccessTechnologies uint32      `json:"access_technologies"`
-	Ports                       []modemPort `json:"ports"`
+	Ports                        []modemPort `json:"ports"`
 	NetworkRegistrationAvailable bool        `json:"network_registration_available"`
 	NetworkRegistrationState     uint32      `json:"network_registration_state"`
 	NetworkRegistrationName      string      `json:"network_registration_name"`
@@ -93,8 +93,7 @@ func (dbusModemManagerReader) Read(ctx context.Context) modemManagerSnapshot {
 
 	result := modemManagerSnapshot{Available: true, Modems: make([]modemInfo, 0)}
 	for path, interfaces := range objects {
-		properties, ok := interfaces[modemInterface]
-		if !ok {
+		if _, ok := interfaces[modemInterface]; !ok {
 			continue
 		}
 		info := modemInfoFromInterfaces(path, interfaces)
