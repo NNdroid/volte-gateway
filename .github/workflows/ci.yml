@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-go:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.x'
+          cache-dependency-path: package/volte-gatewayd/src/go.mod
+
+      - name: Check Go formatting
+        working-directory: package/volte-gatewayd/src
+        run: test -z "$(gofmt -l .)"
+
+      - name: Go tests
+        working-directory: package/volte-gatewayd/src
+        run: go test ./...
+
+      - name: Go vet
+        working-directory: package/volte-gatewayd/src
+        run: go vet ./...
+
+      - name: Validate JSON metadata
+        run: find package -type f -name '*.json' -print0 | xargs -0 -r -n1 python3 -m json.tool >/dev/null
+
+      - name: Validate init scripts
+        run: find package -type f -path '*/files/*.init' -print0 | xargs -0 -r -n1 sh -n
