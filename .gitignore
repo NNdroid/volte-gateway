@@ -1,0 +1,8 @@
+*.o
+*.a
+*.so
+*.ipk
+*.apk
+*.tar.gz
+*.test
+vendor/
