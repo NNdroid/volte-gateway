@@ -41,8 +41,8 @@ func TestWriteSnapshotIsValidJSONAndUsesRestrictedMode(t *testing.T) {
 		ModemManager: modemManagerSnapshot{
 			Available: true,
 			Modems: []modemInfo{{
-				Path: "/org/freedesktop/ModemManager1/Modem/0",
-				State: 9,
+				Path:      "/org/freedesktop/ModemManager1/Modem/0",
+				State:     9,
 				StateName: "registered",
 			}},
 		},
