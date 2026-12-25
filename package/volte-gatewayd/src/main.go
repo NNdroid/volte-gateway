@@ -16,12 +16,12 @@ type commandResult struct {
 }
 
 type status struct {
-	Daemon      string        `json:"daemon"`
-	Timestamp   time.Time     `json:"timestamp"`
-	Modem       commandResult `json:"modem"`
-	Asterisk    commandResult `json:"asterisk"`
-	Warning     string        `json:"warning"`
-	VoiceReady  bool          `json:"voice_ready"`
+	Daemon     string        `json:"daemon"`
+	Timestamp  time.Time     `json:"timestamp"`
+	Modem      commandResult `json:"modem"`
+	Asterisk   commandResult `json:"asterisk"`
+	Warning    string        `json:"warning"`
+	VoiceReady bool          `json:"voice_ready"`
 }
 
 func run(name string, args ...string) commandResult {
