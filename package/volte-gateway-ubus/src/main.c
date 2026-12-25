@@ -13,6 +13,12 @@
 static struct ubus_context *ubus_ctx;
 static struct blob_buf reply_buf;
 
+static void send_reply(struct ubus_context *ctx, struct ubus_request_data *request)
+{
+	ubus_send_reply(ctx, request, reply_buf.head);
+	blob_buf_free(&reply_buf);
+}
+
 static int read_status(char *buffer, size_t capacity)
 {
 	FILE *file;
@@ -33,6 +39,8 @@ static int read_status(char *buffer, size_t capacity)
 		return -EFBIG;
 	}
 	fclose(file);
+	if (length == 0)
+		return -ENODATA;
 	buffer[length] = '\0';
 	return 0;
 }
@@ -53,7 +61,7 @@ static int status_handler(struct ubus_context *ctx, struct ubus_object *obj,
 		blob_buf_init(&reply_buf, 0);
 		blobmsg_add_u8(&reply_buf, "available", 0);
 		blobmsg_add_string(&reply_buf, "error", "out of memory");
-		ubus_send_reply(ctx, request, reply_buf.head);
+			send_reply(ctx, request);
 		return 0;
 	}
 
@@ -69,7 +77,7 @@ static int status_handler(struct ubus_context *ctx, struct ubus_object *obj,
 		blobmsg_add_string(&reply_buf, "snapshot", json);
 	}
 	free(json);
-	ubus_send_reply(ctx, request, reply_buf.head);
+	send_reply(ctx, request);
 	return 0;
 }
 
