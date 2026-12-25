@@ -22,6 +22,10 @@ jobs:
           go-version: '1.22.x'
           cache-dependency-path: package/volte-gatewayd/src/go.mod
 
+      - name: Download Go modules
+        working-directory: package/volte-gatewayd/src
+        run: go mod download
+
       - name: Check Go formatting
         working-directory: package/volte-gatewayd/src
         run: |
