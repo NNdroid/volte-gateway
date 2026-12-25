@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/godbus/dbus/v5"
 )
 
 type staticReader struct {
@@ -94,5 +96,66 @@ func TestUnavailableModemManagerIsUnknownNotEmptyModemList(t *testing.T) {
 	}
 	if got.Modems == nil {
 		t.Fatal("modems must be an empty array, not null")
+	}
+}
+
+func TestModemInfoIncludesNetworkRegistrationAndVoiceCapability(t *testing.T) {
+	path := dbus.ObjectPath("/org/freedesktop/ModemManager1/Modem/0")
+	callPath := dbus.ObjectPath("/org/freedesktop/ModemManager1/Call/1")
+	ports := []struct {
+		Name string
+		Type uint32
+	}{{Name: "ttyUSB2", Type: 2}}
+
+	interfaces := map[string]map[string]dbus.Variant{
+		modemInterface: {
+			"Manufacturer":       dbus.MakeVariant("Quectel"),
+			"Model":              dbus.MakeVariant("EC20"),
+			"State":              dbus.MakeVariant(uint32(9)),
+			"PrimaryPort":        dbus.MakeVariant("ttyUSB2"),
+			"Ports":              dbus.MakeVariant(ports),
+			"AccessTechnologies": dbus.MakeVariant(uint32(8)),
+		},
+		modem3GPPInterface: {
+			"RegistrationState": dbus.MakeVariant(uint32(5)),
+			"OperatorCode":      dbus.MakeVariant("46003"),
+			"OperatorName":      dbus.MakeVariant("China Telecom"),
+		},
+		voiceInterface: {
+			"Calls":        dbus.MakeVariant([]dbus.ObjectPath{callPath}),
+			"EmergencyOnly": dbus.MakeVariant(false),
+		},
+	}
+
+	got := modemInfoFromInterfaces(path, interfaces)
+	if got.Manufacturer != "Quectel" || got.Model != "EC20" {
+		t.Fatalf("unexpected modem identity: %+v", got)
+	}
+	if !got.NetworkRegistrationAvailable || got.NetworkRegistrationName != "roaming" {
+		t.Fatalf("network registration not decoded: %+v", got)
+	}
+	if got.OperatorCode != "46003" || got.OperatorName != "China Telecom" {
+		t.Fatalf("operator properties not decoded: %+v", got)
+	}
+	if !got.VoiceInterfaceAvailable || len(got.VoiceCalls) != 1 || got.VoiceCalls[0] != string(callPath) {
+		t.Fatalf("voice capability/calls not decoded: %+v", got)
+	}
+	if got.EmergencyOnly {
+		t.Fatal("unexpected emergency-only flag")
+	}
+	if len(got.Ports) != 1 || got.Ports[0].Name != "ttyUSB2" {
+		t.Fatalf("modem ports not decoded: %+v", got.Ports)
+	}
+}
+
+func TestRegistrationStateName(t *testing.T) {
+	cases := map[uint32]string{
+		0: "idle", 1: "home", 2: "searching", 3: "denied",
+		4: "unknown", 5: "roaming", 99: "unrecognized",
+	}
+	for state, want := range cases {
+		if got := registrationStateName(state); got != want {
+			t.Errorf("registrationStateName(%d) = %q, want %q", state, got, want)
+		}
 	}
 }
