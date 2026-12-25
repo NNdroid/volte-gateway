@@ -43,11 +43,15 @@ The ubus bridge rejects missing or stale snapshots. 3GPP network registration is
 not IMS registration; Voice interface presence does not prove VoLTE support or an
 operational audio path. No IMS-ready state is synthesized.
 
-## Build
+## APK build
 
-Add this directory as a package feed or copy `package/` into an ImmortalWrt source tree.
-Exact package dependencies and APK/IPK output must be reconciled with the selected
-ImmortalWrt branch before deployment.
+GitHub Actions builds the three packages as **APK** for ImmortalWrt 25.12.2 x86/64
+using the official release SDK. The workflow pins the SDK archive SHA-256, enables
+`CONFIG_USE_APK=y`, builds the local packages, verifies that all three APKs exist,
+and publishes them as a workflow artifact.
+
+The artifact contains `volte-gatewayd`, `volte-gateway-ubus`, and
+`luci-app-volte-gateway`. This workflow produces APK packages, not IPK packages.
 
 ```sh
 echo 'src-link volte-gateway /path/to/volte-gateway' >> feeds.conf
