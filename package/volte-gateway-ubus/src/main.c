@@ -4,6 +4,7 @@
 
 #include <libubox/blobmsg.h>
 #include <libubox/uloop.h>
+#include <libubox/utils.h>
 #include <libubus.h>
 
 #define STATUS_PATH "/var/run/volte-gateway/status.json"
