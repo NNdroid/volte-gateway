@@ -10,6 +10,30 @@ var callStatus = rpc.declare({
 	expect: { }
 });
 
+function decodeStatus(reply) {
+	if (!reply)
+		return null;
+
+	if (reply.snapshot) {
+		try {
+			return JSON.parse(reply.snapshot);
+		}
+		catch (e) {
+			return { error: _('Backend returned invalid status JSON') };
+		}
+	}
+
+	return reply;
+}
+
+function renderStatus(reply) {
+	var data = decodeStatus(reply);
+	if (!data)
+		return _('Backend status is not available.');
+
+	return JSON.stringify(data, null, 2);
+}
+
 return view.extend({
 	load: function() {
 		return callStatus().catch(function() {
@@ -21,11 +45,10 @@ return view.extend({
 		var body = E('div', { 'class': 'cbi-map' }, [
 			E('h2', _('VoLTE Gateway')),
 			E('p', { 'class': 'alert-message warning' },
-				_('Initial development build. Voice functions remain disabled until modem, IMS, AT-port ownership and audio validation are complete.')),
+				_('Read-only hardware discovery. Voice functions remain disabled until modem, IMS, AT-port ownership and audio validation are complete.')),
 			E('div', { 'class': 'cbi-section' }, [
 				E('h3', _('System status')),
-				E('pre', {}, data ? JSON.stringify(data, null, 2) :
-					_('Backend RPC object is not installed or not responding.'))
+				E('pre', {}, renderStatus(data))
 			])
 		]);
 
@@ -33,8 +56,11 @@ return view.extend({
 			return callStatus().then(function(next) {
 				var pre = body.querySelector('pre');
 				if (pre)
-					pre.textContent = next ? JSON.stringify(next, null, 2) :
-						_('Backend RPC object is not installed or not responding.');
+					pre.textContent = renderStatus(next);
+			}).catch(function() {
+				var pre = body.querySelector('pre');
+				if (pre)
+					pre.textContent = _('Backend status is not available.');
 			});
 		}, 10);
 
