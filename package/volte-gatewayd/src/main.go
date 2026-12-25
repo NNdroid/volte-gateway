@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"sort"
 	"syscall"
 	"time"
 
@@ -99,6 +100,9 @@ func (dbusModemManagerReader) Read(ctx context.Context) modemManagerSnapshot {
 		info.StateName = modemStateName(info.State)
 		result.Modems = append(result.Modems, info)
 	}
+	sort.Slice(result.Modems, func(i, j int) bool {
+		return result.Modems[i].Path < result.Modems[j].Path
+	})
 	return result
 }
 
