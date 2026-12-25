@@ -266,7 +266,8 @@ func collectStatus(ctx context.Context, reader modemManagerReader) snapshot {
 
 	modemStatus := reader.Read(modemCtx)
 	warnings := []string{
-		"Voice readiness is not established. IMS registration, audio routing, AT-port ownership and end-to-end call tests are still required.",
+		"3GPP network registration is not IMS registration. Voice-interface presence does not prove VoLTE, audio routing, or call functionality.",
+		"Voice readiness is not established. AT-port ownership and end-to-end call tests are still required.",
 	}
 	if !modemStatus.Available {
 		warnings = append(warnings, "ModemManager D-Bus status is unavailable; modem state is unknown.")
