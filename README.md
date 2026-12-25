@@ -32,12 +32,16 @@ channel-driver compatibility must be verified on the actual modem before enablin
 ## Read-only status path
 
 - `volte-gatewayd` reads ModemManager's D-Bus ObjectManager objects.
+- It reports modem identity/state/ports, 3GPP network registration, operator identity,
+  and whether ModemManager exposes its Voice interface and call objects.
 - It atomically publishes `/var/run/volte-gateway/status.json` with mode 0640.
 - `volte-gateway-ubus` exposes the snapshot as ubus object `volte-gateway`, method `status`.
 - LuCI reads that method through rpcd ACL.
 
 A missing D-Bus service is reported as unavailable/unknown, not as an absent modem.
-The ubus bridge reports a not-ready error until the first snapshot exists.
+The ubus bridge rejects missing or stale snapshots. 3GPP network registration is
+not IMS registration; Voice interface presence does not prove VoLTE support or an
+operational audio path. No IMS-ready state is synthesized.
 
 ## Build
 
