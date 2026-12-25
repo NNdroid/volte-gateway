@@ -6,14 +6,12 @@ PKG_RELEASE:=2
 
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 PKG_LICENSE:=Apache-2.0
-PKG_LICENSE_FILES:=LICENSE
 
 include $(INCLUDE_DIR)/package.mk
 include $(INCLUDE_DIR)/golang-package.mk
 
 GO_PKG:=github.com/NNdroid/volte-gatewayd
 GO_PKG_BUILD_PKG:=./
-GO_PKG_INSTALL_EXTRA:=go.mod go.sum
 
 define Package/volte-gatewayd
   SECTION:=utils
@@ -29,6 +27,11 @@ endef
 
 define Package/volte-gatewayd/conffiles
 /etc/config/volte-gateway
+endef
+
+define Build/Prepare
+	mkdir -p $(PKG_BUILD_DIR)
+	$(CP) ./src/. $(PKG_BUILD_DIR)/
 endef
 
 define Package/volte-gatewayd/install
